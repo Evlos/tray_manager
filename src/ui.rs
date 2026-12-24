@@ -212,10 +212,10 @@ impl TrayManagerView {
     fn refresh(&mut self, _: &ClickEvent, _: &mut Window, cx: &mut Context<Self>) {
         self.reload(cx);
         match self.load_error.clone() {
-            Some(error) => self.notice = Some(Notice::error(format!("读取注册表失败：{error}"))),
+            Some(error) => self.notice = Some(Notice::error(format!("读取图标配置失败：{error}"))),
             None => {
                 self.notice = Some(Notice::success(format!(
-                    "已重新读取注册表，共 {} 项",
+                    "已重新读取，共 {} 项",
                     self.entries.len()
                 )))
             }
@@ -282,7 +282,7 @@ impl TrayManagerView {
                 self.dirty = true;
                 let state = if promoted { "已显示" } else { "已隐藏" };
                 self.notice = Some(Notice::success(format!(
-                    "{name}：{state}（重启资源管理器后生效）"
+                    "{name}：{state}（应用后生效）"
                 )));
             }
             Err(error) => {
@@ -305,7 +305,7 @@ impl TrayManagerView {
                 self.dirty = true;
                 let action = if show { "打开" } else { "关闭" };
                 self.notice = Some(Notice::success(format!(
-                    "已全部{action} {count} 项（重启资源管理器后生效）"
+                    "已全部{action} {count} 项（应用后生效）"
                 )));
             }
             Err(error) => {
@@ -349,7 +349,7 @@ impl TrayManagerView {
         self.notice = Some(match failed {
             Some(error) => Notice::error(format!("已{action} {ok} 项，部分失败：{error}")),
             None => Notice::success(format!(
-                "已{action}选中 {ok} 项（重启资源管理器后生效）"
+                "已{action}选中 {ok} 项（应用后生效）"
             )),
         });
         self.selected.clear();
@@ -439,7 +439,7 @@ impl TrayManagerView {
             }));
 
         let path_text = if exe_path.is_empty() {
-            format!("注册表项 {id}")
+            format!("图标项 {id}")
         } else {
             exe_path
         };
@@ -545,7 +545,7 @@ impl Render for TrayManagerView {
                         div()
                             .text_size(px(12.5))
                             .text_color(rgb(c.muted))
-                            .child("管理 Windows 通知区域图标（NotifyIconSettings）。更改实时写入注册表，重启资源管理器后生效。"),
+                            .child("管理 Windows 通知区域图标。更改会立即保存，应用后即可生效。"),
                     ),
             )
             .child(
@@ -729,9 +729,9 @@ impl Render for TrayManagerView {
         }
 
         let master_text = match self.enable_auto_tray {
-            Some(0) => "总开关：全部显示（EnableAutoTray=0）".to_string(),
-            Some(1) => "总开关：自动隐藏（EnableAutoTray=1）".to_string(),
-            Some(other) => format!("总开关：EnableAutoTray={other}"),
+            Some(0) => "总开关：全部显示".to_string(),
+            Some(1) => "总开关：自动隐藏".to_string(),
+            Some(other) => format!("总开关：自定义（{other}）"),
             None => "总开关：未设置".to_string(),
         };
 
@@ -760,7 +760,7 @@ impl Render for TrayManagerView {
                 .flex_none()
                 .text_size(px(12.))
                 .text_color(rgb(c.accent))
-                .child("更改已写入注册表，重启资源管理器后生效")
+                .child("更改已保存，应用后生效")
                 .into_any_element()
         } else {
             div()
@@ -822,7 +822,7 @@ impl Render for TrayManagerView {
                 div()
                     .flex_1()
                     .min_w(px(0.))
-                    .child("程序 / 注册表路径"),
+                    .child("程序 / 路径"),
             )
             .child(
                 div()
@@ -855,7 +855,7 @@ impl Render for TrayManagerView {
                         .text_size(px(14.))
                         .font_weight(FontWeight::SEMIBOLD)
                         .text_color(rgb(c.danger))
-                        .child("读取注册表失败"),
+                        .child("读取图标配置失败"),
                 )
                 .child(
                     div()
@@ -884,7 +884,7 @@ impl Render for TrayManagerView {
                     div()
                         .text_size(px(12.))
                         .text_color(rgb(c.muted))
-                        .child("切换筛选条件，或点击“刷新”重新读取注册表。"),
+                        .child("切换筛选条件，或点击“刷新”重新读取。"),
                 )
                 .into_any_element()
         } else {
@@ -941,7 +941,7 @@ impl Render for TrayManagerView {
 fn display_name(exe_path: &str, id: &str) -> String {
     let trimmed = exe_path.trim();
     if trimmed.is_empty() {
-        return format!("注册表项 {id}");
+        return format!("图标项 {id}");
     }
     let path = Path::new(trimmed);
     path.file_stem()
